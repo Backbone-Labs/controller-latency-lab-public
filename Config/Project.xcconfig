@@ -1,0 +1,4 @@
+// Shared defaults. Optional laptop overrides remain outside Git.
+DEVELOPMENT_TEAM =
+PRODUCT_BUNDLE_IDENTIFIER = com.controllerresearch.TimingLab
+#include? "Signing.local.xcconfig"

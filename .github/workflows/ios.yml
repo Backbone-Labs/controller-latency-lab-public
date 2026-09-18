@@ -1,0 +1,36 @@
+name: iOS build and analysis checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ios-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Record Xcode version
+        run: xcodebuild -version
+      - name: Verify recording core and analyzer
+        run: sh check.sh
+      - name: Compile native iOS app for Simulator
+        run: >-
+          xcodebuild -quiet
+          -project ControllerTimingLab.xcodeproj
+          -scheme ControllerTimingLab
+          -configuration Release
+          -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath DerivedData
+          CODE_SIGNING_ALLOWED=NO build
